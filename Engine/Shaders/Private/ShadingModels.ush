@@ -264,7 +264,7 @@ FDirectLighting SPToonDefaultLit( FGBufferData GBuffer, half3 N, half3 V,  FArea
 #else
 		Lighting.Diffuse = Diffuse_Lambert(GBuffer.DiffuseColor);
 #endif
-		Lighting.Diffuse *= AreaLight.FalloffColor * (AreaLight.Falloff * AreaLight.NoL);
+		Lighting.Diffuse *= AreaLight.FalloffColor * (AreaLight.Falloff);
 
 		BRANCH
 		if (bHasAnisotropy)

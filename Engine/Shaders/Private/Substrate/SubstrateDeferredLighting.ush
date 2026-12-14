@@ -96,12 +96,21 @@ FSubstrateDeferredLighting SubstrateDeferredLighting(
 	if (SubstrateShadowTermInputParameters.bEvaluateShadowTerm)
 	{
 		// Get the shadow term that is independent from Substrate closures.
+	#if SP_CUSTOMSHADER_EDIT
+		GetShadowTermsBase(
+			SubstrateShadowTermInputParameters.SceneDepth,1,
+			SubstrateShadowTermInputParameters.PrecomputedShadowFactors,
+			LightData,
+			SubstrateShadowTermInputParameters.LightAttenuation,
+			ShadowTerms);
+	#else
 		GetShadowTermsBase(
 			SubstrateShadowTermInputParameters.SceneDepth,
 			SubstrateShadowTermInputParameters.PrecomputedShadowFactors,
 			LightData,
 			SubstrateShadowTermInputParameters.LightAttenuation,
 			ShadowTerms);
+	#endif
 
 		SubstrateLighting.EstimatedCost += 0.3;	// add the cost of getting the shadow terms
 	}

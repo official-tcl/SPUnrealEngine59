@@ -4311,12 +4311,21 @@ FName GetDefaultTextureFormatName( const ITargetPlatformSettings* TargetPlatform
 
 	const ETextureSourceFormat SourceFormat = Texture->Source.GetFormat(LayerIndex);
 
+#if SP_COMPRESSUI
+	const FString PlatformName = TargetPlatformControls->PlatformName();
+	const bool bIsMobilePlatform = PlatformName.Contains(TEXT("Android")) || PlatformName.Contains(TEXT("IOS"));
+#endif
+
 	// output format is primarily determined from the CompressionSettings (TC)
 
 	// see if compression needs to be forced off even if requested :
 	bool bNoCompression = FormatSettings.CompressionNone				// Code wants the texture uncompressed.
 		|| (TargetPlatformControls->HasEditorOnlyData() && Texture->DeferCompression)	// The user wishes to defer compression, this is ok for the Editor only.
+#if SP_COMPRESSUI
+		|| (FormatSettings.CompressionSettings == TC_EditorIcon && !bIsMobilePlatform)
+#else
 		|| (FormatSettings.CompressionSettings == TC_EditorIcon) // TC_EditorIcon is "UserInterface2D"
+#endif
 		|| (Texture->LODGroup == TEXTUREGROUP_ColorLookupTable)	// Textures in certain LOD groups should remain uncompressed.
 		|| (Texture->LODGroup == TEXTUREGROUP_Bokeh)
 		|| (Texture->LODGroup == TEXTUREGROUP_IESLightProfile)
@@ -4435,6 +4444,13 @@ FName GetDefaultTextureFormatName( const ITargetPlatformSettings* TargetPlatform
 	{
 		TextureFormatName = NameR32F;
 	}
+#if SP_COMPRESSUI
+	else if (FormatSettings.CompressionSettings == TC_EditorIcon && bIsMobilePlatform)
+	{
+		TextureFormatName = FName(TEXT("ASTC_RGBA_HQ"));
+	}
+
+#endif
 	else if ( FormatSettings.CompressionSettings == TC_Default ||
 			FormatSettings.CompressionSettings == TC_Masks )
 	{

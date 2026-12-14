@@ -68,3 +68,4 @@ Can be overridden by setting to 1 or 0 in the project's .Target.cs files.
 
 //		define name								//   Value			//   enum , property				// Author - Detail 
 #define SP_CUSTOMSHADER									1			// SP_CUSTOMSHADER_BEGIN			// @csw   - Add Custom Shader 
+#define SP_COMPRESSUI									1											    // @csw   - On mobile platforms (Android/iOS), compress UserInterface2D (TC_EditorIcon) textures with ASTC

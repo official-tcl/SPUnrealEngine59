@@ -3050,6 +3050,9 @@ static const TCHAR* GetShadingModelParameterName(EMaterialShadingModel InModel)
 		case MSM_Eye: return TEXT("MATERIAL_SHADINGMODEL_EYE");
 		case MSM_SingleLayerWater: return TEXT("MATERIAL_SHADINGMODEL_SINGLELAYERWATER");
 		case MSM_ThinTranslucent: return TEXT("MATERIAL_SHADINGMODEL_THIN_TRANSLUCENT");
+#if SP_CUSTOMSHADER
+		case MSM_SPToon_Default: return TEXT("MATERIAL_SHADINGMODEL_SPTOON_DEFAULT");
+#endif
 		default: UE_MIR_UNREACHABLE();
 	}
 }

@@ -208,7 +208,96 @@ half3 DualSpecularGGX(half AverageRoughness, half Lobe0Roughness, half Lobe1Roug
 
 	return (D * Vis) * F;
 }
+#if SP_CUSTOMSHADER_EDIT
+FDirectLighting SPToonDefaultLit( FGBufferData GBuffer, half3 N, half3 V,  FAreaLight AreaLight,inout  FShadowTerms Shadow )
+{
+	BxDFContext Context;
+	FDirectLighting Lighting;
+	Lighting.Diffuse = 0;
+	Lighting.Specular = 0;
+	Lighting.Transmission = 0;
 
+	AreaLight.NoL = step(0.22f , AreaLight.NoL);
+	// Make specular on mobile and desktop look similar
+	AreaLight.SphereSinAlpha = 0;
+	AreaLight.FalloffColor = 1;
+
+	//BRANCH
+	//if (NoL > 0.0f)
+	{
+#if SUPPORTS_ANISOTROPIC_MATERIALS
+		bool bHasAnisotropy = HasAnisotropy(GBuffer.SelectiveOutputMask);
+#else
+		bool bHasAnisotropy = false;
+#endif
+
+		float NoV, VoH, NoH;
+		BRANCH
+		if (bHasAnisotropy)
+		{
+			half3 X = GBuffer.WorldTangent;
+			half3 Y = normalize(cross(N, X));
+			Init(Context, N, X, Y, V, AreaLight.SpecularL);
+
+			NoV = Context.NoV;
+			VoH = Context.VoH;
+			NoH = Context.NoH;
+		}
+		else
+		{
+			Init(Context, N, V, AreaLight.SpecularL);
+			
+			NoV = Context.NoV;
+			VoH = Context.VoH;
+			NoH = Context.NoH;
+
+			SphereMaxNoH(Context, AreaLight.SphereSinAlpha, true);
+		}
+
+		Context.NoV = saturate(abs( Context.NoV ) + 1e-5);
+
+#if MATERIAL_ROUGHDIFFUSE
+		// Diffuse model with roughness == specular roughness. This is not necessarily a good model of reality because it assumes microfacets with lambertian response.
+		// The limit behavior of SSS as the mean free path gets small behaves differently, but this is a start.
+		// Also we cannot use the morphed context maximising NoH as this is causing visual artefact when interpolating rough/smooth diffuse response. (SUBSTRATE_TODO: Check this again with latest rough diffuse model)
+		Lighting.Diffuse = Diffuse_GGX_Rough(GBuffer.DiffuseColor, GBuffer.Roughness, NoV, AreaLight.NoL, VoH, NoH, GetAreaLightDiffuseMicroReflWeight(AreaLight));
+#else
+		Lighting.Diffuse = Diffuse_Lambert(GBuffer.DiffuseColor);
+#endif
+		Lighting.Diffuse *= AreaLight.FalloffColor * (AreaLight.Falloff * AreaLight.NoL);
+
+		BRANCH
+		if (bHasAnisotropy)
+		{
+			Lighting.Specular = AreaLight.FalloffColor * (AreaLight.Falloff * AreaLight.NoL) * SpecularGGX(GBuffer.Roughness, GBuffer.Anisotropy, GBuffer.SpecularColor, Context, AreaLight);
+		}
+		else
+		{
+			if( IsRectLight(AreaLight) )
+			{
+				Lighting.Specular = RectGGXApproxLTC(GBuffer.Roughness, GBuffer.SpecularColor, N, V, AreaLight.Rect, AreaLight.Texture);
+			}
+			else
+			{
+				Lighting.Specular = AreaLight.FalloffColor * (AreaLight.Falloff * AreaLight.NoL) * SpecularGGX(GBuffer.Roughness, GBuffer.SpecularColor, Context, AreaLight);
+			}
+		}
+
+		FBxDFEnergyTerms EnergyTerms = ComputeGGXSpecEnergyTerms(GBuffer.Roughness, Context.NoV, GBuffer.SpecularColor);
+
+		// Add energy presevation (i.e. attenuation of the specular layer onto the diffuse component
+		Lighting.Diffuse *= ComputeEnergyPreservation(EnergyTerms);
+
+		// Add specular microfacet multiple scattering term (energy-conservation)
+		Lighting.Specular *= ComputeEnergyConservation(EnergyTerms);
+
+		Lighting.Transmission = 0;
+	}
+	Shadow.TransmissionShadow = AreaLight.NoL;
+
+	return Lighting;
+}
+#endif
 // UE_DEPRECATED 5.7 - Deprecated by Substrate
 FDirectLighting DefaultLitBxDF( FGBufferData GBuffer, half3 N, float3 V, FAreaLight AreaLight, FShadowTerms Shadow )
 {
@@ -1137,7 +1226,11 @@ FDirectLighting ToonBxDF(FGBufferData GBuffer, half3 N, half3 V, FAreaLight Area
 #endif // SUBSTRATE_ENABLED
 
 // UE_DEPRECATED 5.7 - Deprecated by Substrate - Substrate uses SubstrateEvaluateBSDFCommon() instead
+#if SP_CUSTOMSHADER_EDIT
+FDirectLighting IntegrateBxDF( FGBufferData GBuffer, half3 N, float3 V, FAreaLight AreaLight,inout FShadowTerms Shadow , bool bToonLight = false)
+#else
 FDirectLighting IntegrateBxDF( FGBufferData GBuffer, half3 N, float3 V, FAreaLight AreaLight, FShadowTerms Shadow )
+#endif
 {
 #if WEBGPU_PROFILE_SM5
 	// DXC turns this switch of returns (with its shared case labels) into a SPIR-V switch whose cases fall through once
@@ -1182,6 +1275,13 @@ FDirectLighting IntegrateBxDF( FGBufferData GBuffer, half3 N, float3 V, FAreaLig
 			return ClothBxDF( GBuffer, N, V, AreaLight, Shadow );
 		case SHADINGMODELID_EYE:
 			return EyeBxDF( GBuffer, N, V, AreaLight, Shadow );
+#if SP_CUSTOMSHADER_EDIT
+		case SHADINGMODELID_SPTOON_DEFAULT:
+			if(bToonLight)
+				return SPToonDefaultLit( GBuffer, N, V,  AreaLight, Shadow );
+			else
+				return DefaultLitBxDF( GBuffer, N, V, AreaLight, Shadow );
+#endif
 	#if SUBSTRATE_ENABLED
 		case SHADINGMODELID_SUBSTRATE_TOON:
 			return ToonBxDF( GBuffer, N, V, AreaLight, Shadow );

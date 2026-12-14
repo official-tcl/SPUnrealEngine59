@@ -30,9 +30,16 @@
 #define SHADINGMODELID_EYE					9
 #define SHADINGMODELID_SINGLELAYERWATER		10
 #define SHADINGMODELID_THIN_TRANSLUCENT		11
+#if SP_CUSTOMSHADER_EDIT
+#define SHADINGMODELID_SUBSTRATE			12
+#define SHADINGMODELID_SPTOON_DEFAULT       13
+#define SHADINGMODELID_SUBSTRATE_TOON		14
+#define SHADINGMODELID_NUM					15
+#else
 #define SHADINGMODELID_SUBSTRATE			12		// Temporary while we convert everything to Substrate
 #define SHADINGMODELID_SUBSTRATE_TOON		13
 #define SHADINGMODELID_NUM					14
+#endif
 #define SHADINGMODELID_MASK					0xF		// 4 bits reserved for ShadingModelID			
 
 // The flags are defined so that 0 value has no effect!
@@ -89,6 +96,9 @@ float3 GetShadingModelColor(uint ShadingModelID)
 		case SHADINGMODELID_SINGLELAYERWATER: return float3(0.5f, 0.5f, 1.0f);
 		case SHADINGMODELID_THIN_TRANSLUCENT: return float3(1.0f, 0.8f, 0.3f);
 		case SHADINGMODELID_SUBSTRATE: return float3(1.0f, 1.0f, 0.0f);
+#if SP_CUSTOMSHADER_EDIT
+		case SHADINGMODELID_SPTOON_DEFAULT: return float3(0.0f,0.0f,1.0f);
+#endif
 		default: return float3(1.0f, 1.0f, 1.0f); // White
 	}
 #endif

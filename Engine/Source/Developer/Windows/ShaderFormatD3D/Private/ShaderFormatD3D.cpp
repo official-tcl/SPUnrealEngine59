@@ -175,6 +175,10 @@ public:
 		const bool bSM6Features = RequiresSM6Features(Input);
 		const bool bDXC         = DoesShaderModelRequireDXC(ShaderModel);
 
+#if SP_CUSTOMSHADER
+		Input.Environment.SetDefine(TEXT("SP_CUSTOMSHADER_EDIT"), 1);
+#endif 
+
 		// Compiler specific defines
 		Input.Environment.SetDefine(TEXT("COMPILER_FXC"), !bDXC);
 		Input.Environment.SetDefine(TEXT("COMPILER_DXC"),  bDXC);

@@ -55,6 +55,39 @@ struct FDeferredLightingSplit
 	float LightingLuminance;
 };
 
+#if SP_CUSTOMSHADER_EDIT
+void LightAccumulator_CustomAddSplit(inout FLightAccumulator In, float3 DiffuseTotalLight,float3 SpecularTotalLight,  float3 MaskedLightColor , float SubsurfaceShadow, float DivideValue , half ShadowArea , uint ShadingModelID)
+{
+	// 3 mad 
+	float3 LightColor = MaskedLightColor;
+	float3 CustomColor = DiffuseTotalLight;
+
+	switch(ShadingModelID)
+	{
+		case SHADINGMODELID_SPTOON_DEFAULT:
+			// SubsurfaceShadow == 0 ( surface shadow area )
+			 if( SubsurfaceShadow < 0.1 )
+			 {
+			 	CustomColor =  (DiffuseTotalLight + SpecularTotalLight) *( LightColor  * DivideValue);
+			 }
+			// ShadowArea == 0 ( lighting dark area )
+			else if (ShadowArea < 0.1)
+			{
+				CustomColor =  (DiffuseTotalLight + SpecularTotalLight) *( LightColor  * DivideValue);
+			}
+			// // ShadowArea == 1 ( lighting bright area )
+			else
+			{
+				CustomColor = (DiffuseTotalLight + SpecularTotalLight) * LightColor;// *  ShadowArea;
+			}
+			break;
+	}
+	In.TotalLight +=  CustomColor;
+	In.TotalLightDiffuse += CustomColor ;
+	In.TotalLightSpecular = 0 ;
+}
+#endif
+
 // accumulate light, can be called multiple times
 void LightAccumulator_AddSplit(inout FLightAccumulator In, float3 DiffuseTotalLight, float3 SpecularTotalLight, float3 ScatterableLight, float3 CommonMultiplier, const bool bNeedsSeparateSubsurfaceLightAccumulation)
 {

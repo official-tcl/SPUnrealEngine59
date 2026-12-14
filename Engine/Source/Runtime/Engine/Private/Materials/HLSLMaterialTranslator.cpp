@@ -2473,6 +2473,12 @@ void FHLSLMaterialTranslator::GetMaterialEnvironment(EShaderPlatform InPlatform,
 		{
 			OutEnvironment.SetDefine(TEXT("MATERIAL_SHADINGMODEL_DEFAULT_LIT"), TEXT("1"));
 		}
+	#if SP_CUSTOMSHADER
+		if (EnvironmentDefines->HasShadingModel(MSM_SPToon_Default))
+		{
+			OutEnvironment.SetDefine(TEXT("MATERIAL_SHADINGMODEL_SPTOON_DEFAULT"), TEXT("1"));
+		}
+	#endif
 
 		if (EnvironmentDefines->HasShadingModel(MSM_Subsurface) || EnumHasAnyFlags(SubstrateBsdfFeatures, ESubstrateBsdfFeature::SSS))
 		{

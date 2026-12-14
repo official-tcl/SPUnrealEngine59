@@ -132,6 +132,9 @@ void ApplyFetchEnvironmentInternal(FShaderMaterialPropertyDefines& SrcDefines, c
 	FETCH_COMPILE_BOOL(MATERIAL_SHADINGMODEL_SINGLELAYERWATER);
 	FETCH_COMPILE_BOOL(MATERIAL_SHADINGMODEL_THIN_TRANSLUCENT);
 	FETCH_COMPILE_BOOL(MATERIAL_SHADINGMODEL_TOON);
+#if SP_CUSTOMSHADER
+	FETCH_COMPILE_BOOL(MATERIAL_SHADINGMODEL_SPTOON_DEFAULT);
+#endif
 
 	FETCH_COMPILE_BOOL(SINGLE_LAYER_WATER_SEPARATED_MAIN_LIGHT);
 
@@ -1641,6 +1644,9 @@ static void SetSlotsForShadingModelType(bool Slots[], EMaterialShadingModel Shad
 		Slots[GBS_SceneColor] = true;
 		break;
 	case MSM_DefaultLit:
+#if SP_CUSTOMSHADER
+	case MSM_SPToon_Default:
+#endif
 		SetSharedGBufferSlots(Slots);
 		break;
 	case MSM_Subsurface:
@@ -1835,6 +1841,12 @@ static void DetermineUsedMaterialSlots(
 	{
 		SetStandardGBufferSlots(Slots, bWriteEmissive, bHasTangent, bHasVelocity, bWritesVelocity, bHasStaticLighting, bIsSubstrateMaterial, bIsSubstrateNewGBuffer);
 	}
+#if SP_CUSTOMSHADER
+	if (Mat.MATERIAL_SHADINGMODEL_SPTOON_DEFAULT)
+	{
+		SetStandardGBufferSlots(Slots, bWriteEmissive, bHasTangent, bHasVelocity, bWritesVelocity, bHasStaticLighting, bIsSubstrateMaterial, bIsSubstrateNewGBuffer);
+	}
+#endif
 
 	if (Mat.MATERIAL_SHADINGMODEL_SUBSURFACE)
 	{

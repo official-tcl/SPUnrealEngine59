@@ -64,3 +64,7 @@ Can be overridden by setting to 1 or 0 in the project's .Target.cs files.
 #undef UE_DEPRECATE_MUTABLE_TOBJECTPTR
 #define UE_DEPRECATE_MUTABLE_TOBJECTPTR 1
 #endif
+
+
+//		define name								//   Value			//   enum , property				// Author - Detail 
+#define SP_CUSTOMSHADER									1			// SP_CUSTOMSHADER_BEGIN			// @csw   - Add Custom Shader 

@@ -89,6 +89,9 @@ float ShadowRayCast(
 
 void GetShadowTermsBase(
 	float SceneDepth, 
+#if SP_CUSTOMSHADER_EDIT
+	uint ShadingModelID,
+#endif	
 	half4 PrecomputedShadowFactors, 
 	FDeferredLightData LightData, 
 	half4 LightAttenuation, 
@@ -237,8 +240,11 @@ void GetShadowTerms(
 	inout FShadowTerms OutShadow)
 {
 	// Get the basic shadow terms
+#if SP_CUSTOMSHADER_EDIT
+	GetShadowTermsBase(SceneDepth,ShadingModelID, PrecomputedShadowFactors, LightData, LightAttenuation, OutShadow);
+#else
 	GetShadowTermsBase(SceneDepth, PrecomputedShadowFactors, LightData, LightAttenuation, OutShadow);
-
+#endif
 	// Now combined with screens space contact shadow if necessary.
 	ApplyContactShadowWithShadowTerms (SceneDepth, ShadingModelID, ContactShadowOpacity, LightData, TranslatedWorldPosition, L, Dither, OutShadow);
 }
@@ -401,7 +407,11 @@ FLightAccumulator AccumulateDynamicLighting(
 				#if REFERENCE_QUALITY
 					Lighting = IntegrateBxDF( GBuffer, N, V, Capsule, Shadow, SVPos );
 				#else
+			#if SP_CUSTOMSHADER_EDIT
+					Lighting = IntegrateBxDF( GBuffer, N, V, Capsule, Shadow, LightData.bInverseSquared , !LightData.bRadialLight);
+			#else
 					Lighting = IntegrateBxDF( GBuffer, N, V, Capsule, Shadow, LightData.bInverseSquared );
+			#endif
 				#endif
 			}
 
@@ -412,8 +422,20 @@ FLightAccumulator AccumulateDynamicLighting(
 		#if USE_LIGHT_FUNCTION_ATLAS
 			MaskedLightColor *= GetLocalLightFunctionCommon(TranslatedWorldPosition, LightData.LightFunctionAtlasLightIndex);
 		#endif
-
+#if SP_CUSTOMSHADER_EDIT
+			 if(GBuffer.ShadingModelID == SHADINGMODELID_SPTOON_DEFAULT && !LightData.bRadialLight )
+			 {
+			 	LightAccumulator_CustomAddSplit (LightAccumulator , Lighting.Diffuse ,Lighting.Specular, MaskedLightColor , Shadow.SurfaceShadow ,GBuffer.GBufferAO, Shadow.TransmissionShadow , GBuffer.ShadingModelID);
+			 }
+			 else
+			 {
+				LightAccumulator_AddSplit( LightAccumulator, Lighting.Diffuse, Lighting.Specular, Lighting.Diffuse, MaskedLightColor * Shadow.SurfaceShadow, bNeedsSeparateSubsurfaceLightAccumulation );
+				//LightAccumulator_CustomAddSplit (LightAccumulator , Lighting.Diffuse ,Lighting.Specular, MaskedLightColor , Shadow.SurfaceShadow ,GBuffer.GBufferAO, Shadow.TransmissionShadow , GBuffer.ShadingModelID);
+			 }
+		
+#else
 			LightAccumulator_AddSplit( LightAccumulator, Lighting.Diffuse, Lighting.Specular, Lighting.Diffuse, MaskedLightColor * Shadow.SurfaceShadow, bNeedsSeparateSubsurfaceLightAccumulation );
+#endif
 			LightAccumulator_AddSplit( LightAccumulator, Lighting.Transmission, 0.0f, Lighting.Transmission, MaskedLightColor * Shadow.TransmissionShadow, bNeedsSeparateSubsurfaceLightAccumulation );
 
 			LightAccumulator.EstimatedCost += 0.4f;		// add the cost of the lighting computations (should sum up to 1 form one light)

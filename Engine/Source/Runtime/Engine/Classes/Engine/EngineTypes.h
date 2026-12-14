@@ -720,6 +720,9 @@ enum EMaterialShadingModel : int
 	MSM_SingleLayerWater		UMETA(DisplayName="SingleLayerWater"),
 	MSM_ThinTranslucent			UMETA(DisplayName="Thin Translucent"),
 	MSM_Strata					UMETA(DisplayName="Substrate", Hidden),
+	// SP_CUSTOMSHADER_BEGIN
+	MSM_SPToon_Default			UMETA(DisplayName = "SP Toon Default"),
+	// SP_CUSTOMSHADER_END
 	/** Number of unique shading models. */
 	MSM_NUM						UMETA(Hidden),
 	/** Shading model will be determined by the Material Expression Graph,

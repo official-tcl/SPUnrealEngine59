@@ -643,7 +643,11 @@ void ReflectionEnvironmentSkyLighting(
 	FGBufferData GBuffer = GetGBufferDataFromSceneTextures(BufferUV);
 
 	uint ShadingModelID = GBuffer.ShadingModelID;
+#if SP_CUSTOMSHADER_EDIT
+	const bool bUnlitMaterial = ( ShadingModelID == SHADINGMODELID_UNLIT || ShadingModelID == SHADINGMODELID_SPTOON_DEFAULT );
+#else
 	const bool bUnlitMaterial = ShadingModelID == SHADINGMODELID_UNLIT;
+#endif
 
 	float3 DiffuseColor = GBuffer.DiffuseColor;
 	float3 SpecularColor = GBuffer.SpecularColor;

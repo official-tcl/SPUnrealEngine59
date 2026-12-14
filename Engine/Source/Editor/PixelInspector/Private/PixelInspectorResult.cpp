@@ -268,6 +268,10 @@ namespace PixelInspector
 			return EMaterialShadingModel::MSM_ThinTranslucent;
 		case PIXEL_INSPECTOR_SHADINGMODELID_SUBSTRATE:
 			return EMaterialShadingModel::MSM_Strata;
+#if SP_CUSTOMSHADER
+		case PIXEL_INSPECTOR_SHADINGMODELID_SPTOONDEFAULT:
+			return EMaterialShadingModel::MSM_SPToon_Default;
+#endif
 		};
 		return EMaterialShadingModel::MSM_DefaultLit;
 	}
@@ -314,6 +318,9 @@ namespace PixelInspector
 		case EMaterialShadingModel::MSM_SingleLayerWater:
 		case EMaterialShadingModel::MSM_ThinTranslucent:
 		case EMaterialShadingModel::MSM_Strata:
+#if SP_CUSTOMSHADER
+		case EMaterialShadingModel::MSM_SPToon_Default:
+#endif
 		{
 			SubSurfaceColor = FVector3f(0.0f);
 			Opacity = 0.0f;

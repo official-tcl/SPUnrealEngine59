@@ -102,6 +102,9 @@ public:
 			check(0);
 		}
 		Input.Environment.SetDefine(TEXT("OPENGL_PROFILE"), 1);
+#if SP_CUSTOMSHADER
+		Input.Environment.SetDefine(TEXT("SP_CUSTOMSHADER_EDIT"), 1);
+#endif 
 
 		constexpr int32 HlslccSubstituteValueForDxc = 2;
 		Input.Environment.SetDefine(TEXT("COMPILER_HLSLCC"), HlslccSubstituteValueForDxc);

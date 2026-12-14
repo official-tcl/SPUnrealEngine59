@@ -456,6 +456,9 @@ public:
 		}
 
 		Input.Environment.SetDefine(TEXT("COMPILER_METAL"), 1);
+#if SP_CUSTOMSHADER
+		Input.Environment.SetDefine(TEXT("SP_CUSTOMSHADER_EDIT"), 1);
+#endif 
 
 		if (Input.ShaderFormat == NAME_SF_METAL_ES3_1_IOS ||
 			Input.ShaderFormat == NAME_SF_METAL_ES3_1_TVOS ||

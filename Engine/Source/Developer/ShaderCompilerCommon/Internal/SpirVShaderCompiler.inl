@@ -1465,6 +1465,9 @@ static void ModifyCompilerInput(FSpirvShaderCompilerInternalState& InternalState
 {
 	Input.Environment.SetDefine(TEXT("COMPILER_HLSLCC"), 1);
 	Input.Environment.SetDefine(TEXT("COMPILER_VULKAN"), 1);
+#if SP_CUSTOMSHADER
+	Input.Environment.SetDefine(TEXT("SP_CUSTOMSHADER_EDIT"), 1);
+#endif 
 	if (InternalState.IsMobileES31())
 	{
 		Input.Environment.SetDefine(TEXT("ES3_1_PROFILE"), 1);

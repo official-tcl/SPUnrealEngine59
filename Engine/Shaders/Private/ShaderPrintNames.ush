@@ -23,8 +23,13 @@ void PrintShadingModel(inout FShaderPrintContext Ctx, uint ShadingModelID, FFont
 	case SHADINGMODELID_SINGLELAYERWATER:		Print(Ctx, TEXT("SingleLayerWater"), Color); break;
 	case SHADINGMODELID_THIN_TRANSLUCENT:		Print(Ctx, TEXT("ThinTranslucent"), Color); break;
 	case SHADINGMODELID_SUBSTRATE:				Print(Ctx, TEXT("Substrate"), Color); break;
+#if SP_CUSTOMSHADER_EDIT
+	case SHADINGMODELID_SPTOON_DEFAULT:			Print(Ctx, TEXT("SPToonDefault"), Color); break;
+#endif
 	case SHADINGMODELID_SUBSTRATE_TOON:			Print(Ctx, TEXT("Toon"), Color); break;
+#if !SP_CUSTOMSHADER_EDIT	// With custom shading models NUM(15) == MASK(0xF): duplicate case
 	case SHADINGMODELID_NUM:					Print(Ctx, TEXT("Num"), Color); break;
+#endif
 	case SHADINGMODELID_MASK:					Print(Ctx, TEXT("Mask"), Color); break;
 	default:									Print(Ctx, TEXT("Unknown"), Color); break;
 	}

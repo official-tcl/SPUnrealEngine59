@@ -1401,6 +1401,11 @@ UE::Mutable::Private::Ptr<UE::Mutable::Private::NodeImage> GenerateMutableSource
 				// Set the key of the parameter that represents the pin
 				MaterialBreak->ParameterKey = {ParameterName, (int8)LayerIndex};
 
+#if SP_MUTABLE_SWIZZLE_BUG
+				// Texture Object pins are passthrough; image pins are compiled as constant images that need the Normal LA swizzle.
+				MaterialBreak->bIsPassthrough = Pin->PinType.PinCategory == Schema->PC_Texture_Object;
+#endif
+
 				// Store the reference texture into the material generation options to generate all the textures with the correct size
 				FGenerationMaterialOptions GenerationOptions;
 				GenerationOptions.ReferenceTextureSize = ReferenceTextureSize;

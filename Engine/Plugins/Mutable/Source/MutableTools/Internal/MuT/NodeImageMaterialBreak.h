@@ -21,6 +21,11 @@ namespace UE::Mutable::Private
 		Ptr<NodeMaterial> MaterialSource;
 		FParameterKey ParameterKey;
 
+#if SP_MUTABLE_SWIZZLE_BUG
+		/** True when the broken pin is a Texture Object: the engine texture is handed over untouched, so it needs no Normal LA swizzle. */
+		bool bIsPassthrough = false;
+#endif
+
 	public:
 
 		// Node Interface

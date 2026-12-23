@@ -2148,7 +2148,13 @@ namespace UE::Mutable::Private
 		MaterialOp->Type = EOpType::IM_MATERIAL_BREAK;
 
 		Result.op = MaterialOp;
+#if SP_MUTABLE_SWIZZLE_BUG
+		// Image pins of a Material Break are compiled as constant images (see GenerateMutableSourceMaterial, UCONodeMaterialConstant),
+		// which need the Normal LA swizzle as in 5.8. Only Texture Object pins hand the engine texture over untouched.
+		Result.CanNormalLAEncode = Node->bIsPassthrough ? EYesNoQuery::No : EYesNoQuery::Yes;
+#else
 		Result.CanNormalLAEncode = EYesNoQuery::No;
+#endif
 	}
 
 
